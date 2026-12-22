@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MargemReal — Calculadora de Precificação para Shopee, Mercado Livre e Amazon</title>
+  <meta name="description" content="Descubra seu lucro real na Shopee, Mercado Livre e Amazon antes de anunciar. Calcule margem líquida, preço mínimo e taxas editáveis em 10 segundos. Grátis e sem cadastro." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MargemReal — Calculadora de Precificação para Marketplaces" />
+  <meta property="og:description" content="Calcule lucro líquido, margem real e preço mínimo na Shopee, Mercado Livre e Amazon em 10 segundos. Grátis e sem cadastro." />
+  <meta name="twitter:card" content="summary" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f4f9;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent: #0f766e;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --yellow: #a16207;
+      --yellow-bg: #fef9c3;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header {
+      text-align: center;
+      padding: 12px 0 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 auto 10px;
+      max-width: 720px;
+      font-size: clamp(1.55rem, 3.6vw, 2.3rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 600px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .fields { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .unit {
+      padding: 0 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .unit.right {
+      border-right: 0;
+      border-left: 1px solid var(--border);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      padding: 10px 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .section-divider {
+      margin: 16px 0 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-banner {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .status-banner.good { background: var(--green-bg); color: var(--green); }
+    .status-banner.warn { background: var(--yellow-bg); color: var(--yellow); }
+    .status-banner.bad { background: var(--red-bg); color: var(--red); }
+
+    .status-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-main {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 4px 0;
+    }
+
+    .status-sub {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .bar-seg { height: 100%; transition: width 0.2s; }
+    .seg-cost { background: #64748b; }
+    .seg-mkt { background: #f97316; }
+    .seg-tax { background: #eab308; }
+    .seg-profit { background: #16a34a; }
+
+    .breakdown {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    .breakdown li {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .breakdown li:last-child { border-bottom: 0; font-weight: 800; }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .pro-card {
+      margin-top: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .pro-card { grid-template-columns: 1fr; }
+    }
+
+    .pro-tag {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .pro-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.3rem;
+      line-height: 1.25;
+    }
+
+    .pro-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #cbd5e1;
+      font-size: 0.93rem;
+    }
+
+    .pro-list li { margin-bottom: 6px; }
+
+    .pro-cta-box {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .pro-price-old {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      text-decoration: line-through;
+      margin-bottom: 2px;
+    }
+
+    .pro-price {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .pro-price-note {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .btn-pro {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .btn-pro:hover { background: #4ade80; transform: translateY(-1px); }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      max-width: 440px;
+      width: 100%;
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: 0;
+      background: var(--surface-soft);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .modal h3 { margin: 0 0 10px; font-size: 1.2rem; }
+    .modal p { margin: 0 0 18px; color: var(--muted); font-size: 0.93rem; }
+
+    .btn-form {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+    }
+
+    .btn-form:hover { background: var(--primary-hover); }
+
+    .modal-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">GRÁTIS • SEM CADASTRO • TAXAS EDITÁVEIS</span>
+      <h1>Descubra seu lucro real na Shopee, Mercado Livre e Amazon antes de anunciar.</h1>
+      <p class="subtitle">Calcule margem líquida, preço mínimo e taxas editáveis em 10 segundos. Grátis e sem cadastro.</p>
+    </header>
+
+    <main class="grid">
+      <!-- Formulário -->
+      <section class="card" aria-label="Dados do produto e taxas">
+        <h2>1. Escolha o marketplace e os custos</h2>
+
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-btn active" id="tab-price" data-mode="price">Tenho o preço de venda</button>
+          <button type="button" class="mode-btn" id="tab-margin" data-mode="margin">Quero definir a margem</button>
+        </div>
+
+        <div class="presets" aria-label="Modelos de taxas">
+          <button type="button" class="preset-btn active" data-preset="shopee_fg">Shopee (Frete Grátis)</button>
+          <button type="button" class="preset-btn" data-preset="shopee_padrao">Shopee (Padrão)</button>
+          <button type="button" class="preset-btn" data-preset="ml_classico">ML Clássico</button>
+          <button type="button" class="preset-btn" data-preset="ml_premium">ML Premium</button>
+          <button type="button" class="preset-btn" data-preset="amazon">Amazon BR</button>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="cost">Custo do produto</label>
+            <div class="input-wrap">
+              <span class="unit">R$</span>
+              <input type="number" id="cost" value="22.00" min="0" step="0.10" />
+            </div>
+          </div>
+
+          <div class="field" id="wrap-price">
+            <label for="sellPrice">Preço de venda</label>
+            <div class="input-wrap">
+              <span class="unit">R$</span>
+              <input type="number" id="sellPrice" value="49.90" min="0" step="0.10" />
+            </div>
+          </div>
+
+          <div class="field hidden" id="wrap-target-margin">
+            <label for="targetMargin">Margem líquida desejada</label>
+            <div class="input-wrap">
+              <input type="number" id="targetMargin" value="20" min="1" max="80" step="1" />
+              <span class="unit right">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="packaging">Embalagem / extras</label>
+            <div class="input-wrap">
+              <span class="unit">R$</span>
+              <input type="number" id="packaging" value="2.50" min="0" step="0.10" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="shipping">Frete pago por você</label>
+            <div class="input-wrap">
+              <span class="unit">R$</span>
+              <input type="number" id="shipping" value="0.00" min="0" step="0.50" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider">
+          <span>Taxas do Marketplace e Impostos (editáveis)</span>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="commission">Comissão do marketplace</label>
+            <div class="input-wrap">
+              <input type="number" id="commission" value="20" min="0" max="60" step="0.5" />
+              <span class="unit right">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fixedFee">Taxa fixa por item</label>
+            <div class="input-wrap">
+              <span class="unit">R$</span>
+              <input type="number" id="fixedFee" value="4.00" min="0" step="0.50" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tax">Imposto (MEI / Simples)</label>
+            <div class="input-wrap">
+              <input type="number" id="tax" value="6" min="0" max="40" step="0.5" />
+              <span class="unit right">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ads">Verba de Ads / Cupom</label>
+            <div class="input-wrap">
+              <input type="number" id="ads" value="0" min="0" max="40" step="0.5" />
+              <span class="unit right">%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resultado -->
+      <section class="card" aria-label="Resultado da simulação">
+        <h2>2. Resultado em tempo real</h2>
+
+        <div class="status-banner good" id="statusBanner">
+          <div class="status-label" id="statusLabel">Lucro líquido por venda</div>
+          <div class="status-main" id="mainValue">R$ 0,00</div>
+          <div class="status-sub" id="mainSub">Margem real: 0,0%</div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label" id="kpi1Label">Preço mínimo (zero a zero)</div>
+            <div class="kpi-val" id="kpi1Val">R$ 0,00</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label" id="kpi2Label">Preço p/ 20% de margem</div>
+            <div class="kpi-val" id="kpi2Val">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-seg seg-cost" id="barCost" style="width:0%"></div>
+          <div class="bar-seg seg-mkt" id="barMkt" style="width:0%"></div>
+          <div class="bar-seg seg-tax" id="barTax" style="width:0%"></div>
+          <div class="bar-seg seg-profit" id="barProfit" style="width:0%"></div>
+        </div>
+
+        <ul class="breakdown">
+          <li><span><i class="dot" style="background:#64748b"></i>Custo + Embalagem + Frete</span><span id="outDirect">R$ 0,00</span></li>
+          <li><span><i class="dot" style="background:#f97316"></i>Marketplace (comissão + taxa fixa)</span><span id="outMkt">R$ 0,00</span></li>
+          <li><span><i class="dot" style="background:#eab308"></i>Imposto + Ads/Cupom</span><span id="outTax">R$ 0,00</span></li>
+          <li><span>Repasse estimado na conta</span><span id="outPayout">R$ 0,00</span></li>
+          <li><span><i class="dot" style="background:#16a34a"></i>Lucro líquido final</span><span id="outProfit">R$ 0,00</span></li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Oferta Pro (Fake Door Transparente) -->
+    <section class="pro-card" aria-label="Versão Pro">
+      <div>
+        <span class="pro-tag">LOTE FUNDADOR • PRIMEIROS 30 DA LISTA</span>
+        <h3>Precifica vários produtos toda semana? Garanta a Versão Pro com desconto de lançamento.</h3>
+        <ul class="pro-list">
+          <li>Salve seu catálogo de SKUs para atualizar preços quando as taxas mudarem.</li>
+          <li>Compare Shopee, Mercado Livre e Amazon lado a lado no mesmo produto.</li>
+          <li>Exporte sua tabela de preços e margens em PDF ou CSV com 1 clique.</li>
+        </ul>
+      </div>
+      <div class="pro-cta-box">
+        <div class="pro-price-old">De R$ 29</div>
+        <div class="pro-price">R$ 19</div>
+        <div class="pro-price-note">Pix único • sem mensalidade • lote fundador (30 vagas)</div>
+        <button type="button" class="btn-pro" id="openProBtn">Garantir Lote Fundador (R$ 19 Pix)</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>As taxas pré-preenchidas são estimativas de referência e podem variar conforme categoria, faixa de preço ou programa do marketplace. Todos os campos são editáveis. Ferramenta independente, sem vínculo oficial com Shopee, Mercado Livre ou Amazon.</p>
+    </footer>
+  </div>
+
+  <!-- Modal Transparente -->
+  <div class="modal-backdrop" id="proModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button type="button" class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+      <h3 id="modalTitle">Garanta o Lote Fundador por R$ 19 (em vez de R$ 29)</h3>
+      <p>A versão Pro está nos ajustes finais. Os <strong>primeiros 30 da lista</strong> de acesso antecipado garantem o valor promocional de <strong>R$ 19 no Pix (pagamento único, sem mensalidade)</strong> assim que liberarmos. Sem spam — só um aviso quando estiver no ar.</p>
+      <a href="#" class="btn-form" id="formsLink" target="_blank" rel="noopener noreferrer">Garantir minha vaga no Lote Fundador</a>
+      <div class="modal-note">Você será direcionado ao nosso formulário rápido (leva 15 segundos).</div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO TESTE DE FUMAÇA:
+    // Cole aqui o link público do seu Google Forms antes de publicar!
+    // =========================================================================
+    const GOOGLE_FORMS_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfLb5imkKvllERhR40RAvOXPFeG4V29RmGOHlwqyvKf-eYmJQ/viewform";
+
+    const PRESETS = {
+      shopee_fg:     { commission: 20, fixedFee: 4.00 },
+      shopee_padrao: { commission: 14, fixedFee: 4.00 },
+      ml_classico:   { commission: 12, fixedFee: 6.00 },
+      ml_premium:    { commission: 17, fixedFee: 6.00 },
+      amazon:        { commission: 15, fixedFee: 0.00 }
+    };
+
+    let currentMode = "price";
+
+    const els = {
+      cost: document.getElementById("cost"),
+      sellPrice: document.getElementById("sellPrice"),
+      targetMargin: document.getElementById("targetMargin"),
+      packaging: document.getElementById("packaging"),
+      shipping: document.getElementById("shipping"),
+      commission: document.getElementById("commission"),
+      fixedFee: document.getElementById("fixedFee"),
+      tax: document.getElementById("tax"),
+      ads: document.getElementById("ads"),
+      wrapPrice: document.getElementById("wrap-price"),
+      wrapTarget: document.getElementById("wrap-target-margin"),
+      statusBanner: document.getElementById("statusBanner"),
+      statusLabel: document.getElementById("statusLabel"),
+      mainValue: document.getElementById("mainValue"),
+      mainSub: document.getElementById("mainSub"),
+      kpi1Label: document.getElementById("kpi1Label"),
+      kpi1Val: document.getElementById("kpi1Val"),
+      kpi2Label: document.getElementById("kpi2Label"),
+      kpi2Val: document.getElementById("kpi2Val"),
+      barCost: document.getElementById("barCost"),
+      barMkt: document.getElementById("barMkt"),
+      barTax: document.getElementById("barTax"),
+      barProfit: document.getElementById("barProfit"),
+      outDirect: document.getElementById("outDirect"),
+      outMkt: document.getElementById("outMkt"),
+      outTax: document.getElementById("outTax"),
+      outPayout: document.getElementById("outPayout"),
+      outProfit: document.getElementById("outProfit"),
+      openProBtn: document.getElementById("openProBtn"),
+      proModal: document.getElementById("proModal"),
+      closeModal: document.getElementById("closeModal"),
+      formsLink: document.getElementById("formsLink")
+    };
+
+    const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const num = (el) => Math.max(0, parseFloat(el.value) || 0);
+
+    function calc() {
+      const cost = num(els.cost);
+      const packaging = num(els.packaging);
+      const shipping = num(els.shipping);
+      const commissionPct = num(els.commission) / 100;
+      const fixedFee = num(els.fixedFee);
+      const taxPct = num(els.tax) / 100;
+      const adsPct = num(els.ads) / 100;
+
+      const directCost = cost + packaging + shipping;
+      const variablePct = commissionPct + taxPct + adsPct;
+      const minPrice = variablePct < 0.99 ? (directCost + fixedFee) / (1 - variablePct) : 0;
+
+      let price = 0;
+      if (currentMode === "price") {
+        price = num(els.sellPrice);
+      } else {
+        const targetPct = num(els.targetMargin) / 100;
+        const denom = 1 - (variablePct + targetPct);
+        price = denom > 0.01 ? (directCost + fixedFee) / denom : 0;
+      }
+
+      const mktCost = price * commissionPct + fixedFee;
+      const taxAndAds = price * (taxPct + adsPct);
+      const payout = Math.max(0, price - mktCost);
+      const profit = price - directCost - mktCost - taxAndAds;
+      const marginPct = price > 0 ? (profit / price) * 100 : 0;
+      const price20 = (variablePct + 0.20) < 0.99 ? (directCost + fixedFee) / (1 - (variablePct + 0.20)) : 0;
+
+      // Atualiza banner principal
+      if (currentMode === "price") {
+        els.statusLabel.textContent = profit < 0 ? "Alerta: você está tendo prejuízo" : "Lucro líquido por venda";
+        els.mainValue.textContent = brl(profit);
+        els.mainSub.textContent = `Margem real: ${marginPct.toFixed(1).replace(".", ",")}% sobre ${brl(price)}`;
+        els.kpi1Label.textContent = "Preço mínimo (zero a zero)";
+        els.kpi1Val.textContent = minPrice > 0 ? brl(minPrice) : "Taxas >= 100%";
+        els.kpi2Label.textContent = "Preço p/ 20% de margem";
+        els.kpi2Val.textContent = price20 > 0 ? brl(price20) : "Inviável";
+      } else {
+        els.statusLabel.textContent = "Preço ideal de venda sugerido";
+        els.mainValue.textContent = price > 0 ? brl(price) : "Margem inviável";
+        els.mainSub.textContent = price > 0
+          ? `Lucro líquido de ${brl(profit)} (${marginPct.toFixed(1).replace(".", ",")}% real)`
+          : "Soma de taxas + margem atingiu 100%.";
+        els.kpi1Label.textContent = "Preço mínimo (zero a zero)";
+        els.kpi1Val.textContent = minPrice > 0 ? brl(minPrice) : "Taxas >= 100%";
+        els.kpi2Label.textContent = "Lucro líquido por unidade";
+        els.kpi2Val.textContent = brl(profit);
+      }
+
+      els.statusBanner.classList.remove("good", "warn", "bad");
+      if (profit < 0 || price <= 0) {
+        els.statusBanner.classList.add("bad");
+      } else if (marginPct < 10) {
+        els.statusBanner.classList.add("warn");
+      } else {
+        els.statusBanner.classList.add("good");
+      }
+
+      // Barras proporcionais
+      const total = Math.max(price, directCost + mktCost + taxAndAds, 0.01);
+      els.barCost.style.width = `${Math.min(100, (directCost / total) * 100)}%`;
+      els.barMkt.style.width = `${Math.min(100, (mktCost / total) * 100)}%`;
+      els.barTax.style.width = `${Math.min(100, (taxAndAds / total) * 100)}%`;
+      els.barProfit.style.width = `${profit > 0 ? Math.min(100, (profit / total) * 100) : 0}%`;
+
+      // Detalhamento
+      els.outDirect.textContent = brl(directCost);
+      els.outMkt.textContent = brl(mktCost);
+      els.outTax.textContent = brl(taxAndAds);
+      els.outPayout.textContent = brl(payout);
+      els.outProfit.textContent = brl(profit);
+    }
+
+    // Eventos de modo
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        els.wrapPrice.classList.toggle("hidden", currentMode !== "price");
+        els.wrapTarget.classList.toggle("hidden", currentMode !== "margin");
+        calc();
+      });
+    });
+
+    // Eventos de presets
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        els.commission.value = p.commission;
+        els.fixedFee.value = p.fixedFee.toFixed(2);
+        calc();
+      });
+    });
+
+    // Recalcular ao digitar
+    [els.cost, els.sellPrice, els.targetMargin, els.packaging, els.shipping, els.commission, els.fixedFee, els.tax, els.ads]
+      .forEach((input) => input.addEventListener("input", calc));
+
+    // Modal Pro
+    els.formsLink.href = GOOGLE_FORMS_URL;
+    els.openProBtn.addEventListener("click", () => {
+      els.proModal.classList.add("open");
+    });
+    els.closeModal.addEventListener("click", () => {
+      els.proModal.classList.remove("open");
+    });
+    els.proModal.addEventListener("click", (e) => {
+      if (e.target === els.proModal) els.proModal.classList.remove("open");
+    });
+
+    calc();
+  </script>
+</body>
+</html>
